@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VARK 学习风格深度评估 | 天赋无限研究所</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 
+       Ultimate Version (Clean UI):
+       - Visuals: Removed tick symbol ✓ from checkboxes for a cleaner look.
+       - Logic: Blind Assessment & Randomized questions.
+       - Content: Professional Depth.
+    -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        /* 装饰性背景圆 */
+        .decorative-circle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 140px;
+            height: 140px;
+            border-bottom-left-radius: 100%;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        /* 盲测选项卡片 - 极简风格 */
+        .quiz-item {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+        }
+        .quiz-item:hover {
+            border-color: #94a3b8;
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+        }
+        .quiz-item.selected {
+            background-color: #f0f9ff;
+            border-color: #0ea5e9;
+            box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.1);
+        }
+        
+        /* Checkbox 样式优化：无勾选符号，仅变色 */
+        .quiz-item .checkbox {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border-color: #cbd5e1;
+            background-color: transparent;
+        }
+        .quiz-item.selected .checkbox {
+            background-color: #0ea5e9; /* 选中变实心蓝 */
+            border-color: #0ea5e9;
+            transform: scale(1.1);
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2); /* 增加一点外发光让状态更清晰 */
+        }
+
+        /* 结果卡片主题配色 */
+        .theme-visual { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+        .theme-aural { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+        .theme-read { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+        .theme-kinesthetic { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+
+        @media print {
+            .no-print { display: none; }
+            body { background: white; }
+            .shadow-xl { box-shadow: none; }
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <!-- 导航栏 -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🧬</span>
+                <span class="font-bold text-xl tracking-tight text-slate-900">天赋无限研究所</span>
+            </div>
+            <div class="hidden sm:flex gap-4">
+                <a href="#theory" class="text-sm font-medium text-slate-600 hover:text-indigo-600 px-3 py-2">VARK 模型</a>
+                <a href="#assessment" class="text-sm font-medium text-slate-600 hover:text-indigo-600 px-3 py-2">行为观察室</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Intro Section -->
+    <section id="theory" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="inline-block py-1 px-3 rounded-full bg-slate-100 text-slate-600 text-xs font-bold tracking-wide mb-4">Theoretical Framework</span>
+            <h1 class="text-4xl md:text-5xl font-black text-slate-900 mb-6">
+                每个孩子都有独特的<br class="hidden sm:block" /><span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-500">“大脑输入法”</span>
+            </h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto">
+                基于 Fleming & Mills 的 VARK 模型，我们不定义优劣，只区分频道。找到对的频道，学习效率可提升 30%-50%。
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Visual -->
+            <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-all">
+                <div class="decorative-circle bg-sky-200"></div>
+                <div class="relative z-10">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">👀</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">Visual 视觉型</h3>
+                    <p class="text-slate-500 text-sm mb-4 h-10">对图像、颜色、空间结构敏感。</p>
+                    <div class="bg-sky-50 rounded-xl px-4 py-2 text-xs text-sky-800 font-medium">
+                        <strong>误区：</strong>常被认为不专心，因总在东张西望。
+                    </div>
+                </div>
+            </div>
+            <!-- Aural -->
+            <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-all">
+                <div class="decorative-circle bg-amber-200"></div>
+                <div class="relative z-10">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">👂</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">Aural 听觉型</h3>
+                    <p class="text-slate-500 text-sm mb-4 h-10">对声音、节奏、讨论敏感。</p>
+                    <div class="bg-amber-50 rounded-xl px-4 py-2 text-xs text-amber-800 font-medium">
+                        <strong>误区：</strong>爱插嘴，其实那是他在思考。
+                    </div>
+                </div>
+            </div>
+            <!-- Read/Write -->
+            <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-all">
+                <div class="decorative-circle bg-emerald-200"></div>
+                <div class="relative z-10">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">📝</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">Read 读写型</h3>
+                    <p class="text-slate-500 text-sm mb-4 h-10">对文字列表、定义、笔记敏感。</p>
+                    <div class="bg-emerald-50 rounded-xl px-4 py-2 text-xs text-emerald-800 font-medium">
+                        <strong>误区：</strong>最适应考试，但易变死记硬背。
+                    </div>
+                </div>
+            </div>
+            <!-- Kinesthetic -->
+            <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-all">
+                <div class="decorative-circle bg-rose-200"></div>
+                <div class="relative z-10">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">✋</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">Kinesthetic 动觉型</h3>
+                    <p class="text-slate-500 text-sm mb-4 h-10">需通过触摸、操作、实践来学习。</p>
+                    <div class="bg-rose-50 rounded-xl px-4 py-2 text-xs text-rose-800 font-medium">
+                        <strong>误区：</strong>被贴“多动”标签，其实是实践天才。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 text-center">
+            <a href="#assessment" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-slate-900 text-white font-bold rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all">
+                开始盲测实验 <span class="text-xs opacity-60">（随机题序）</span> ↓
+            </a>
+        </div>
+    </section>
+
+    <!-- 2. Assessment Section -->
+    <section id="assessment" class="py-20 bg-white border-t border-slate-100">
+        <div class="max-w-3xl mx-auto px-4">
+            
+            <div class="mb-10 text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    Blind Assessment
+                </div>
+                <h2 class="text-3xl font-bold text-slate-900">日常行为观察清单</h2>
+                <p class="text-slate-500 mt-3 text-sm max-w-lg mx-auto leading-relaxed">
+                    下列描述均为中性行为。请暂时放下对“优缺点”的评判，仅根据孩子<strong>过去 3 个月内的高频表现</strong>进行勾选（可多选，题目顺序已随机打乱）。
+                </p>
+            </div>
+
+            <!-- 题目容器 -->
+            <div id="quiz-container" class="space-y-3">
+                <!-- JS 生成题目 -->
+            </div>
+
+            <!-- 底部控制 -->
+            <div class="mt-12 p-6 bg-slate-50 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-100">
+                <div class="text-sm text-slate-500">
+                    已选特征: <span id="count-display" class="font-bold text-slate-900 text-lg mx-1">0</span> 项
+                </div>
+                <div class="w-full sm:w-auto">
+                    <button onclick="generateAnalysis()" class="w-full px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        生成专业诊断报告
+                    </button>
+                    <p id="error-msg" class="text-rose-500 text-xs mt-2 text-center opacity-0 transition-opacity">请至少勾选 3 项以获取有效分析。</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 3. Report Section -->
+    <section id="report-section" class="py-20 bg-slate-50 hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            
+            <div class="bg-white rounded-[2.5rem] shadow-xl overflow-hidden border border-slate-100">
+                
+                <div class="bg-slate-900 text-white p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold flex items-center gap-2">
+                            <span>📊</span> 学习风格多维诊断书
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Talent Infinite Lab · Educational Psychology Unit</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 uppercase tracking-wider">Report Date</div>
+                        <div class="font-mono text-sm" id="report-date"></div>
+                    </div>
+                </div>
+
+                <div class="p-8 lg:p-12 grid lg:grid-cols-12 gap-10">
+                    <div class="lg:col-span-4 space-y-6">
+                        <div class="bg-slate-50 rounded-3xl p-6 border border-slate-100">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider text-center mb-4">感官模态雷达</h4>
+                            <div class="relative h-64 w-full">
+                                <canvas id="resultChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-50 rounded-3xl p-6 border border-indigo-100">
+                            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Dominant Style</span>
+                            <h3 id="dominant-title" class="text-xl font-bold text-indigo-900 mt-1 mb-2">分析中...</h3>
+                            <p id="dominant-desc" class="text-sm text-indigo-800 leading-relaxed opacity-90">--</p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-slate-900">定制化策略建议</h3>
+                            <button onclick="window.print()" class="text-xs font-bold text-slate-400 hover:text-indigo-600 no-print flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                打印报告
+                            </button>
+                        </div>
+                        <div id="strategies-container" class="space-y-6"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-50 p-6 text-center border-t border-slate-100">
+                    <p class="text-slate-400 text-xs max-w-2xl mx-auto">
+                        * 注：本测评基于行为观察统计。大多数孩子都具备一定程度的混合模态能力，请结合实际情况灵活运用策略。
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        // --- 1. 数据配置 (Professional Items) ---
+        const rawQuestions = [
+            // Visual
+            { id: 'v1', type: 'visual', text: '对颜色搭配非常敏感，能迅速发现画面中的不协调之处。' },
+            { id: 'v2', type: 'visual', text: '回忆信息时，脑海中似乎会出现“图片”或书本的页面布局。' },
+            { id: 'v3', type: 'visual', text: '相比纯文字说明书，更倾向于看流程图或组装示意图。' },
+            { id: 'v4', type: 'visual', text: '喜欢画思维导图或涂鸦来整理思路。' },
+            // Aural
+            { id: 'a1', type: 'aural', text: '背诵课文时必须读出声来，或者喜欢自言自语。' },
+            { id: 'a2', type: 'aural', text: '在稍有白噪音（如咖啡馆、雨声）的环境下反而更专注。' },
+            { id: 'a3', type: 'aural', text: '在向别人讲解或参与讨论后，对知识的理解会大幅加深。' },
+            { id: 'a4', type: 'aural', text: '对语调变化敏感，能轻易听出别人的言外之意。' },
+            // Read/Write
+            { id: 'r1', type: 'read', text: '喜欢将任务拆解为清单 (List) 并逐项勾选。' },
+            { id: 'r2', type: 'read', text: '对词汇定义的精准度要求高，喜欢查字典或百科全书。' },
+            { id: 'r3', type: 'read', text: '比起听老师讲，更喜欢看文字详尽的讲义或教科书。' },
+            { id: 'r4', type: 'read', text: '擅长写作文，能够通过写作清晰地表达复杂的想法。' },
+            // Kinesthetic
+            { id: 'k1', type: 'kinesthetic', text: '难以长时间静坐，思考时伴随转笔、抖腿等小动作。' },
+            { id: 'k2', type: 'kinesthetic', text: '对于抽象概念，必须通过“举例”或“亲手操作”才能真正理解。' },
+            { id: 'k3', type: 'kinesthetic', text: '依靠身体记忆，比如通过反复写几遍来记住单词拼写。' },
+            { id: 'k4', type: 'kinesthetic', text: '喜欢实地考察、做实验或参观博物馆，而不是在教室看书。' }
+        ];
+
+        // --- 2. 策略库 (Rich Content) ---
+        const strategyDB = {
+            visual: {
+                title: '视觉型 (Visual)',
+                class: 'theme-visual',
+                summary: '大脑如同高效的图像处理器，善于通过空间关系和色彩编码来存储信息。',
+                content: `
+                    <div class="space-y-4">
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">🎓 学习者策略：双重编码</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>思维导图：</strong> 拒绝线性笔记。将核心概念置于中央，利用空间位置辅助记忆。</li>
+                                <li><strong>色彩层级法：</strong> 建立一套高光笔系统（如黄色定义，蓝色论据）。颜色即记忆锚点。</li>
+                                <li><strong>图表转换：</strong> 将纯文字课文转换为流程图或韦恩图。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">👨‍👩‍👧 家长支持：可视化环境</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>环境暗示：</strong> 在墙壁张贴日程表或地图。视觉型孩子易受环境视觉信息暗示。</li>
+                                <li><strong>少啰嗦，多演示：</strong> 要求整理房间时，拍一张整洁房间的照片给他看，优于说教。</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            aural: {
+                title: '听觉型 (Aural)',
+                class: 'theme-aural',
+                summary: '通过声音、韵律和语言输出来处理信息。沉默的复习对他们来说效率极低。',
+                content: `
+                    <div class="space-y-4">
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">🎓 学习者策略：费曼技巧</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>费曼技巧：</strong> 把自己当成老师，将概念大声讲给玩偶听。讲得出来，才是真懂。</li>
+                                <li><strong>录音复习：</strong> 利用碎片时间听自己的朗读录音，而非单纯看书。</li>
+                                <li><strong>辩论式学习：</strong> 针对考点提出疑问，并大声自问自答。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">👨‍👩‍👧 家长支持：对话引导</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>容忍“噪音”：</strong> 孩子背书时的自言自语是必要的认知过程，不要因“吵闹”打断。</li>
+                                <li><strong>讨论替代检查：</strong> 检查作业时，让他口头汇报思路，而不是只看卷面。</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            read: {
+                title: '读写型 (Read/Write)',
+                class: 'theme-read',
+                summary: '典型的“学院派”风格，对文字的逻辑性、定义和列表有极高的敏感度。',
+                content: `
+                    <div class="space-y-4">
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">🎓 学习者策略：文本重组</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>重写笔记：</strong> 将课本语言转化为自己的语言。机械抄写无效，必须进行“改写”。</li>
+                                <li><strong>列表化 (Lists)：</strong> 将复杂的知识点拆解为 bullet points。</li>
+                                <li><strong>术语表：</strong> 建立自己的 glossary，对关键词进行精准定义。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">👨‍👩‍👧 家长支持：文本指令</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>文字契约：</strong> 和孩子沟通规则时，写下来贴在墙上。文字对他们具有最高权威性。</li>
+                                <li><strong>阅读资源：</strong> 提供高质量的百科全书或教辅材料，他们能从中获得安全感。</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            kinesthetic: {
+                title: '动觉型 (Kinesthetic)',
+                class: 'theme-kinesthetic',
+                summary: '通过身体运动和实践来学习。常被误诊为注意力缺陷，实则是“坐不住的天才”。',
+                content: `
+                    <div class="space-y-4">
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">🎓 学习者策略：身体记忆</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>漫步记忆法：</strong> 允许背诵时在房间走动，将知识点与身体动作绑定。</li>
+                                <li><strong>实物模拟：</strong> 用乐高理解数学，用模型理解地理。</li>
+                                <li><strong>番茄钟+运动：</strong> 学习25分钟，必须进行5分钟的肢体活动（如深蹲）。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white/60 p-4 rounded-xl">
+                            <h5 class="font-bold text-slate-800 mb-2 text-sm uppercase tracking-wider">👨‍👩‍👧 家长支持：放宽约束</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+                                <li><strong>理解好动：</strong> 不要强迫端坐。如果他喜欢趴着看书或抖腿，只要效率高，请允许。</li>
+                                <li><strong>体验式奖励：</strong> 周末去科技馆、博物馆动手操作，比单纯看书更有益。</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // --- 3. 逻辑控制 ---
+        let selectedItems = new Set();
+        let scores = { visual: 0, aural: 0, read: 0, kinesthetic: 0 };
+        let radarChart = null;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('report-date').innerText = new Date().toLocaleDateString();
+            renderQuiz();
+        });
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const shuffledQuestions = shuffleArray([...rawQuestions]);
+            
+            shuffledQuestions.forEach(item => {
+                const el = document.createElement('div');
+                // Removed the "✓" character from the div
+                el.className = `quiz-item rounded-xl p-4 sm:p-5 flex items-start gap-4 select-none group`;
+                el.innerHTML = `
+                    <div class="checkbox w-6 h-6 rounded border-2 flex-shrink-0 mt-0.5"></div>
+                    <div class="flex-1">
+                        <p class="text-slate-700 font-medium text-sm sm:text-base leading-relaxed">${item.text}</p>
+                    </div>
+                `;
+                el.addEventListener('click', () => toggleSelection(el, item));
+                container.appendChild(el);
+            });
+        }
+
+        function toggleSelection(el, item) {
+            if (selectedItems.has(item.id)) {
+                selectedItems.delete(item.id);
+                el.classList.remove('selected');
+                scores[item.type]--;
+            } else {
+                selectedItems.add(item.id);
+                el.classList.add('selected');
+                scores[item.type]++;
+            }
+            
+            document.getElementById('count-display').innerText = selectedItems.size;
+            if(selectedItems.size >= 3) {
+                document.getElementById('error-msg').classList.add('opacity-0');
+            }
+        }
+
+        function generateAnalysis() {
+            if (selectedItems.size < 3) {
+                document.getElementById('error-msg').classList.remove('opacity-0');
+                return;
+            }
+
+            const reportSection = document.getElementById('report-section');
+            reportSection.classList.remove('hidden');
+            setTimeout(() => reportSection.scrollIntoView({ behavior: 'smooth' }), 100);
+
+            renderChart();
+            renderStrategies();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('resultChart').getContext('2d');
+            if (radarChart) radarChart.destroy();
+
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['视觉型', '听觉型', '读写型', '动觉型'],
+                    datasets: [{
+                        label: '倾向得分',
+                        data: [scores.visual, scores.aural, scores.read, scores.kinesthetic],
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: '#4f46e5',
+                        pointBackgroundColor: ['#0ea5e9', '#d97706', '#059669', '#e11d48'],
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            suggestedMax: 4,
+                            ticks: { display: false },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: { font: { size: 12, family: "'Noto Sans SC'" }, color: '#64748b' }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderStrategies() {
+            const container = document.getElementById('strategies-container');
+            const title = document.getElementById('dominant-title');
+            const desc = document.getElementById('dominant-desc');
+            container.innerHTML = '';
+
+            let maxVal = 0;
+            for (let type in scores) if (scores[type] > maxVal) maxVal = scores[type];
+            
+            let dominantTypes = [];
+            for (let type in scores) if (scores[type] === maxVal && maxVal > 0) dominantTypes.push(type);
+
+            if (dominantTypes.length === 0) {
+                title.innerText = "数据不足";
+                desc.innerText = "请尝试勾选更多选项以获得准确分析。";
+            } else if (dominantTypes.length === 1) {
+                const type = dominantTypes[0];
+                title.innerText = strategyDB[type].title;
+                desc.innerText = strategyDB[type].summary;
+            } else {
+                title.innerText = "多重模态 (Multimodal)";
+                desc.innerText = "您的孩子在多种感官通道上表现均衡。这意味着他们具有极高的适应性，可以根据不同的学科任务灵活切换策略。";
+            }
+
+            dominantTypes.forEach(type => {
+                const data = strategyDB[type];
+                const card = document.createElement('div');
+                card.className = `${data.class} rounded-[2rem] p-8 border mb-6 shadow-sm`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-6">
+                        <h4 class="font-bold text-xl flex items-center gap-2">
+                            ${data.title} 深度策略
+                        </h4>
+                        <span class="text-xs px-3 py-1 bg-white/60 rounded-full border border-current opacity-80 font-bold">得分: ${scores[type]}</span>
+                    </div>
+                    <div class="text-sm leading-relaxed">
+                        ${data.content}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</htmlV
